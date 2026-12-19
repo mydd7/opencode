@@ -451,6 +451,19 @@ describe("agent()", () => {
     }),
   )
 
+  e2e.live("names the available subagents when agent() gets an unknown one", () =>
+    Effect.gen(function* () {
+      const h = yield* harness()
+      const message = yield* h.run(
+        `return await agent("Say hi", { agent: "missing" }).then(() => "no error", (error) => error.message)`,
+        {},
+      )
+      expect(message).toContain("Unknown agent: missing. Available subagents:")
+      expect(message).toContain("reviewer")
+      expect(message).toContain("readonly")
+    }),
+  )
+
   e2e.live("releases a durable agent() child on restart when no script resumes to wait on it", () =>
     Effect.gen(function* () {
       const h = yield* harness()

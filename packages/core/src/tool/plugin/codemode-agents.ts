@@ -384,7 +384,16 @@ export const Plugin = {
             `agent() cannot start agents this deep (limit ${depth}). Increase "experimental.subagent_depth" to allow nested agents.`,
           )
         const info = yield* agents.resolve(input.agent ?? DEFAULT_AGENT)
-        if (info === undefined) return yield* fail(`Unknown agent: ${input.agent ?? DEFAULT_AGENT}`)
+        if (info === undefined) {
+          const available = (yield* agents.list())
+            .filter((agent) => agent.mode !== "primary" && !agent.hidden)
+            .map((agent) => agent.id)
+            .toSorted()
+          return yield* fail(
+            `Unknown agent: ${input.agent ?? DEFAULT_AGENT}` +
+              (available.length === 0 ? "" : `. Available subagents: ${available.join(", ")}`),
+          )
+        }
         if (info.mode === "primary") return yield* fail(`Agent ${info.id} cannot run as a subagent`)
         yield* permission.assert({
           action: "subagent",
